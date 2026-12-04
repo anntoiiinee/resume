@@ -1,0 +1,25 @@
+# En-têtes HTTP appliqués par Cloudflare aux fichiers du site.
+# Le site est 100 % statique : pas de script en ligne, pas de ressource tierce,
+# pas de cookie. La CSP n'autorise donc que les fichiers du site lui-même.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# Le lecteur PDF des navigateurs s'accommode mal d'une CSP aussi stricte.
+/*.pdf
+  ! Content-Security-Policy
+
+# Les polices ne changent jamais de nom : un an de cache.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Les adresses de préversion (*.workers.dev) ne doivent pas être indexées.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

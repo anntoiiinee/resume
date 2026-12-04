@@ -5,7 +5,7 @@ dessin s'adapte aux sections claires et sombres. Le bleu reste un détail.
 Les SVG sont écrits en ligne dans public/index.html, entre les marqueurs
 <!-- illus:nom --> et <!-- /illus:nom -->, pour hériter des couleurs CSS.
 
-Les deux pages (public/index.html et public/en/index.html) sont mises à jour.
+Les pages public/index.html, public/en/index.html et public/404.html sont mises à jour.
 Après une modification ici : python3 scripts/illustrations.py
 """
 import math
@@ -227,6 +227,8 @@ def injecter(chemin_html, langue):
         html = fh.read()
     for nom, fn in (("astronaute", astronaute), ("satellite", satellite), ("station", station)):
         debut, fin = f"<!-- illus:{nom} -->", f"<!-- /illus:{nom} -->"
+        if debut not in html:
+            continue
         i, j = html.index(debut) + len(debut), html.index(fin)
         html = html[:i] + "\n" + fn(LIBELLES[langue][nom]) + "\n" + html[j:]
     with open(chemin_html, "w", encoding="utf-8") as fh:
@@ -235,6 +237,6 @@ def injecter(chemin_html, langue):
 
 if __name__ == "__main__":
     racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for langue, page in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
+    for langue, page in (("fr", "index.html"), ("en", os.path.join("en", "index.html")), ("fr", "404.html")):
         injecter(os.path.join(racine, "public", page), langue)
         print(f"illustrations injectées dans public/{page}")

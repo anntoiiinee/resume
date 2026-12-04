@@ -70,9 +70,13 @@
     { de: [2022, 9], a: [2025, 6], txt: T.postes[1] },
     { de: [2025, 6], a: fin, txt: T.postes[2], enCours: true }
   ];
+  // Les variables CSS passent par style.setProperty : la CSP interdit les attributs style
   function el(nom, attrs, parent) {
     var e = document.createElementNS(NS, nom);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    for (var k in attrs) {
+      if (k.indexOf('--') === 0) e.style.setProperty(k, attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
     if (parent) parent.appendChild(e);
     return e;
   }
@@ -80,16 +84,16 @@
     if (!zone) return;
     var W = Math.max(zone.clientWidth - 4, 640), H = 126;
     var x = function (d) { return Math.round(rang(d) / total * (W - 1)) + .5; };
-    zone.innerHTML = '';
+    zone.replaceChildren();
     var svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false' }, zone);
     function couloir(items, yTxt, yLigne, cls) {
       items.forEach(function (it, i) {
         var x1 = x(it.de), x2 = x(it.a);
-        el('line', { x1: x1, x2: x2, y1: yLigne, y2: yLigne, 'class': 'cote ' + cls, style: '--i:' + i }, svg);
-        el('line', { x1: x1, x2: x1, y1: yLigne - 5, y2: yLigne + 5, 'class': 'bout ' + cls, style: '--i:' + i }, svg);
-        if (!it.enCours) el('line', { x1: x2, x2: x2, y1: yLigne - 5, y2: yLigne + 5, 'class': 'bout ' + cls, style: '--i:' + i }, svg);
-        if (it.cran) { var xc = x(it.cran); el('line', { x1: xc, x2: xc, y1: yLigne - 3, y2: yLigne + 3, 'class': 'bout ' + cls, style: '--i:' + i }, svg); }
-        el('text', { x: x1 + 1, y: yTxt, 'class': 'etiq ' + cls, style: '--i:' + i }, svg).textContent = it.txt;
+        el('line', { x1: x1, x2: x2, y1: yLigne, y2: yLigne, 'class': 'cote ' + cls, '--i': i }, svg);
+        el('line', { x1: x1, x2: x1, y1: yLigne - 5, y2: yLigne + 5, 'class': 'bout ' + cls, '--i': i }, svg);
+        if (!it.enCours) el('line', { x1: x2, x2: x2, y1: yLigne - 5, y2: yLigne + 5, 'class': 'bout ' + cls, '--i': i }, svg);
+        if (it.cran) { var xc = x(it.cran); el('line', { x1: xc, x2: xc, y1: yLigne - 3, y2: yLigne + 3, 'class': 'bout ' + cls, '--i': i }, svg); }
+        el('text', { x: x1 + 1, y: yTxt, 'class': 'etiq ' + cls, '--i': i }, svg).textContent = it.txt;
       });
     }
     couloir(diplomes, 14, 25, 'is-formation');
@@ -101,7 +105,7 @@
       var a = debut[0] + Math.floor((debut[1] - 1 + i) / 12);
       var xi = Math.round(i / total * (W - 1)) + .5;
       var an = (m === 1 || i === 0);
-      el('line', { x1: xi, x2: xi, y1: yA, y2: an ? yA + 14 : yA + 6, 'class': an ? 'grad grad--an' : 'grad', style: '--i:' + i }, svg);
+      el('line', { x1: xi, x2: xi, y1: yA, y2: an ? yA + 14 : yA + 6, 'class': an ? 'grad grad--an' : 'grad', '--i': i }, svg);
       if (an && xi + 40 < W) el('text', { x: xi + 5, y: yA + 30, 'class': 'an' }, svg).textContent = a;
     }
     var xn = x(fin);
