@@ -146,31 +146,33 @@ def mini_sat(x, y):
 
 
 def satellite():
+    """Satellite droit et symétrique, relié à deux autres par des liaisons."""
     s = []
     # Liaisons inter-satellites : une constellation, c'est un réseau maillé
-    s.append('<path class="il-liaison" d="M210 120 L64 52 M210 120 L372 40 M64 52 L372 40"/>')
-    s.append(mini_sat(64, 52))
-    s.append(mini_sat(372, 40))
-    g = []
-    g.append(panneau(26, 112, 124, 44))
-    g.append(panneau(270, 112, 124, 44))
-    g.append('<path class="il-trait" d="M150 134 H172 M248 134 H270"/>')
-    g.append('<circle class="il-plein" cx="160" cy="134" r="3.4"/><circle class="il-plein" cx="260" cy="134" r="3.4"/>')
-    g.append('<rect class="il-plein" x="172" y="96" width="76" height="76" rx="4"/>')
-    g.append('<path class="il-trait" d="M172 120 H248 M172 148 H248"/>')
+    s.append('<path class="il-liaison" d="M200 69 L60 24 M200 69 L340 24 M60 24 L340 24"/>')
+    s.append(mini_sat(60, 24))
+    s.append(mini_sat(340, 24))
+    # Panneaux solaires, bras et caisson
+    s.append(panneau(8, 124, 120, 42))
+    s.append(panneau(272, 124, 120, 42))
+    s.append('<path class="il-trait" d="M128 145 H164 M236 145 H272"/>')
+    s.append('<circle class="il-plein" cx="146" cy="145" r="3.4"/><circle class="il-plein" cx="254" cy="145" r="3.4"/>')
+    s.append('<rect class="il-plein" x="164" y="110" width="72" height="72" rx="4"/>')
+    s.append('<path class="il-trait" d="M164 134 H236 M164 158 H236"/>')
     # Un port réseau sur la carcasse
-    g.append('<path class="il-plein" d="M199 154 H221 V164 H215 V167 H205 V164 H199 Z"/>')
+    s.append('<path class="il-plein" d="M189 164 H211 V174 H205 V177 H195 V174 H189 Z"/>')
     # Antenne parabolique et signal
-    g.append('<path class="il-trait" d="M210 96 V80"/>')
-    g.append('<path class="il-plein" d="M182 70 Q210 100 238 70 Z"/>')
-    g.append('<path class="il-trait" d="M210 70 V54"/><circle class="il-plein" cx="210" cy="51" r="3.4"/>')
-    g.append('<path class="il-signal" d="M196 38 Q210 30 224 38 M186 26 Q210 12 234 26"/>')
-    s.append(f'<g transform="rotate(-9 210 134)">{"".join(g)}</g>')
-    s.append(etincelle(30, 200, 6))
-    s.append(etincelle(396, 206, 7, "il-bleu"))
-    s.append(point(320, 236, 1.8))
-    s.append(point(126, 20, 1.8))
-    return ('<svg class="illus illus--satellite" viewBox="0 0 420 250" role="img" '
+    s.append('<path class="il-trait" d="M200 110 V96"/>')
+    s.append('<path class="il-plein" d="M174 86 Q200 114 226 86 Z"/>')
+    s.append('<path class="il-trait" d="M200 86 V72"/><circle class="il-plein" cx="200" cy="69" r="3.4"/>')
+    s.append('<path class="il-signal" d="M187 56 Q200 48 213 56 M178 44 Q200 31 222 44"/>')
+    s.append(etincelle(24, 206, 6))
+    s.append(etincelle(378, 202, 7, "il-bleu"))
+    s.append(point(128, 214, 1.8))
+    s.append(point(290, 220, 1.8))
+    s.append(point(118, 84, 1.6))
+    s.append(point(286, 88, 1.6))
+    return ('<svg class="illus illus--satellite" viewBox="0 0 400 230" role="img" '
             'aria-label="Un satellite relié à deux autres par des liaisons en pointillés, comme les nœuds d’un réseau.">'
             f'<g class="il-flotte il-flotte--lent">{"".join(s)}</g></svg>')
 
