@@ -1,0 +1,164 @@
+/* CV imprimable. La feuille reprend la charte du portfolio : blanc cassé,
+   charbon et bleu. À l'écran, elle est posée sur le fond charbon du site ;
+   à l'impression, seule la feuille sort, au format A4. Toutes les tailles de
+   la feuille sont en em : une seule taille de police règle l'échelle. */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/host-grotesk-latin.woff2") format("woff2");
+  font-weight: 300 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  --blanc-casse: #F5F2EA;
+  --charbon: #1C1C1E;
+  --bleu: #2D5BFF;
+  --font: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --marge: clamp(1rem, .4rem + 3vw, 3rem);
+  --ease: cubic-bezier(.65, 0, .35, 1);
+  --clair-2: rgb(245 242 234 / .68);
+  --clair-filet: rgb(245 242 234 / .16);
+  --clair-filet-fort: rgb(245 242 234 / .4);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--charbon); color: var(--blanc-casse);
+  font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; }
+::selection { background: var(--bleu); color: var(--blanc-casse); }
+:focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; border-radius: 2px; }
+.fleche { width: 1rem; height: 1rem; flex: none; transition: transform .3s var(--ease); }
+
+/* ---------- Barre d'outils, à l'écran seulement ---------- */
+.barre {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  height: 4.5rem; padding-inline: var(--marge); background: var(--charbon); border-bottom: 1px solid var(--clair-filet);
+}
+.barre__retour { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-size: .9375rem; font-weight: 500; text-decoration: none; }
+.barre__retour:hover .fleche { transform: translateX(-3px); }
+.barre__actions { display: flex; align-items: center; gap: .75rem; }
+.langues { display: inline-flex; padding: 3px; border: 1px solid var(--clair-filet-fort); border-radius: 999px; }
+.langues a {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; height: 2.125rem; padding-inline: .6rem;
+  border-radius: 999px; font-size: .75rem; font-weight: 500; letter-spacing: .08em; text-decoration: none; color: var(--clair-2);
+  transition: color .3s var(--ease), background-color .3s var(--ease);
+}
+.langues a:hover { color: var(--blanc-casse); }
+.langues a[aria-current="page"] { background: var(--blanc-casse); color: var(--charbon); }
+.btn {
+  display: inline-flex; align-items: center; gap: .6rem; height: 2.5rem; padding-inline: 1.125rem;
+  border-radius: 999px; border: 1px solid transparent; background: none; color: inherit;
+  font: 500 .875rem/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.btn--contour { border-color: var(--blanc-casse); color: var(--blanc-casse); }
+.btn--contour:hover { background: var(--blanc-casse); color: var(--charbon); }
+.btn--plein { background: var(--blanc-casse); color: var(--charbon); }
+.btn--plein:hover { background: var(--bleu); color: var(--blanc-casse); }
+.btn--plein:hover .fleche { transform: translateY(2px); }
+
+/* ---------- La feuille ---------- */
+.feuille {
+  --encre: var(--charbon);
+  --encre-2: rgb(28 28 30 / .72);
+  --filet: rgb(28 28 30 / .16);
+  --filet-fort: rgb(28 28 30 / .42);
+  --rail: 8em;
+  --gouttiere: 1.75em;
+  color-scheme: light;
+  width: min(100% - 2 * var(--marge), 920px);
+  margin: clamp(1.5rem, 1rem + 2vw, 3rem) auto clamp(3rem, 2rem + 4vw, 5rem);
+  padding: clamp(1.5rem, .5rem + 5vw, 4.5rem);
+  background: var(--blanc-casse); color: var(--encre);
+  font-size: 13.5px; line-height: 1.45;
+}
+.feuille a {
+  text-decoration-line: underline; text-decoration-color: var(--filet-fort);
+  text-decoration-thickness: 1px; text-underline-offset: .2em;
+}
+.feuille a:hover { text-decoration-color: var(--bleu); }
+.feuille strong { font-weight: 500; color: var(--encre); }
+
+/* En-tête : titre, nom, accroche et portrait */
+.cv-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2.5em; align-items: end; }
+.cv-label, .cv-h2 {
+  display: flex; align-items: center; gap: .9em;
+  font-size: .78em; font-weight: 500; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase;
+}
+/* Les petits traits bleus sont des bordures : elles s'impriment même sans les arrière-plans */
+.cv-label::before, .cv-h2::before { content: ""; flex: none; width: 1.6em; border-top: 2px solid var(--bleu); }
+.cv-nom { margin: .4em 0 0 -.04em; font-size: 3.35em; font-weight: 500; line-height: .95; letter-spacing: -.035em; }
+.cv-lead { margin-top: .7em; max-width: 30em; font-size: 1.28em; font-weight: 500; line-height: 1.28; letter-spacing: -.012em; text-wrap: balance; }
+.cv-photo { display: block; width: 9em; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* Coordonnées */
+.cv-coord {
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .9em 2em;
+  margin-top: 2.2em; padding-block: 1em; border-block: 1px solid var(--filet-fort);
+}
+.cv-coord dt { font-size: .72em; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--encre-2); }
+.cv-coord dd { margin-top: .2em; font-size: .95em; }
+
+/* Blocs : un titre, puis des lignes « rail | contenu » */
+.cv-bloc { margin-top: 2.2em; }
+.cv-h2 { padding-bottom: .8em; border-bottom: 1px solid var(--filet-fort); }
+.cv-ligne {
+  display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--gouttiere);
+  padding-block: .85em; border-bottom: 1px solid var(--filet);
+}
+.cv-rail { font-size: .9em; color: var(--encre-2); font-variant-numeric: tabular-nums; padding-top: .1em; }
+.cv-rail--nom { color: var(--encre); font-weight: 500; }
+.cv-rail span { white-space: nowrap; }
+.cv-titre { font-size: 1.16em; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.cv-titre--petit { font-size: 1em; line-height: 1.35; }
+.cv-detail { margin-top: .2em; font-size: .92em; color: var(--encre-2); }
+.cv-texte + .cv-texte { margin-top: .3em; }
+.feuille .cv-verifier { display: inline-flex; align-items: center; gap: .25em; color: var(--bleu); text-decoration-color: currentColor; }
+.cv-verifier .fleche { width: .8em; height: .8em; }
+.cv-puces { margin-top: .6em; font-size: .95em; color: var(--encre-2); }
+.cv-puces li { position: relative; padding-left: 1.15em; }
+.cv-puces li + li { margin-top: .2em; }
+.cv-puces li::before { content: ""; position: absolute; left: 0; top: .72em; width: .55em; border-top: 1px solid var(--filet-fort); }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 699px) {
+  .barre { height: 4rem; }
+  [data-imprimer], .btn .long { display: none; }
+  .feuille { width: 100%; margin: 0; padding: 2rem 1.25rem 3rem; font-size: 14px; }
+  .cv-tete { grid-template-columns: 1fr; gap: 1.5em; }
+  .cv-photo { order: -1; width: 7.5em; }
+  .cv-nom { font-size: 2.6em; }
+  .cv-coord { grid-template-columns: 1fr; }
+  .cv-ligne { grid-template-columns: 1fr; row-gap: .3em; }
+  .cv-ligne > .cv-rail:empty { display: none; }
+}
+
+/* ---------- Impression : une feuille A4 ---------- */
+@page {
+  size: A4;
+  margin: 13mm 15mm 14mm;
+  background: #F5F2EA;
+  @bottom-left { content: "Antoine Lecarpentier · CV"; font: 400 7pt "Host Grotesk", sans-serif; color: rgb(28 28 30 / .55); }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 400 7pt "Host Grotesk", sans-serif; color: rgb(28 28 30 / .55); }
+}
+@media print {
+  :root { color-scheme: light; }
+  /* Le fond blanc cassé ne sort que si les arrière-plans sont imprimés (le PDF fourni les inclut). */
+  html, body { background: var(--blanc-casse); }
+  .barre { display: none; }
+  .feuille { width: auto; margin: 0; padding: 0; font-size: 8.5pt; }
+  .cv-coord { margin-top: 1.8em; padding-block: .8em; }
+  .cv-bloc { margin-top: 1.75em; }
+  .cv-ligne { padding-block: .62em; }
+  .feuille a { text-decoration: none; }
+  .cv-h2, .cv-poste__tete { break-after: avoid; }
+  .cv-tete, .cv-coord, .cv-ligne:not(.cv-ligne--poste), .cv-puces li { break-inside: avoid; }
+  /* Jamais une puce seule en bas ou en haut de page */
+  .cv-puces li:first-child { break-after: avoid; }
+  .cv-puces li:last-child { break-before: avoid; }
+}
