@@ -5,10 +5,24 @@ dessin s'adapte aux sections claires et sombres. Le bleu reste un détail.
 Les SVG sont écrits en ligne dans public/index.html, entre les marqueurs
 <!-- illus:nom --> et <!-- /illus:nom -->, pour hériter des couleurs CSS.
 
+Les deux pages (public/index.html et public/en/index.html) sont mises à jour.
 Après une modification ici : python3 scripts/illustrations.py
 """
 import math
 import os
+
+LIBELLES = {
+    "fr": {
+        "astronaute": "Un astronaute flotte en apesanteur, relié par un câble réseau terminé par une prise RJ45.",
+        "satellite": "Un satellite relié à deux autres par des liaisons en pointillés, comme les nœuds d’un réseau.",
+        "station": "Une station au sol : un abri technique avec sa baie réseau et une antenne parabolique qui émet vers le ciel.",
+    },
+    "en": {
+        "astronaute": "An astronaut floating in zero gravity, tethered by a network cable that ends in an RJ45 plug.",
+        "satellite": "A satellite linked to two others by dotted lines, like the nodes of a network.",
+        "station": "A ground station: a small equipment shelter with its network rack, and a dish antenna transmitting to the sky.",
+    },
+}
 
 T = 1.75  # épaisseur du trait principal
 
@@ -63,7 +77,7 @@ def prise_rj45(x, y, angle):
 
 
 # ---------------------------------------------------------------- astronaute
-def astronaute():
+def astronaute(libelle):
     s = []
     # Le câble réseau qui sert de cordon, dessiné derrière le corps
     cable = "M168 246 C 130 300, 58 318, 52 262 C 47 214, 108 222, 96 176 C 90 152, 66 146, 58 130"
@@ -121,8 +135,7 @@ def astronaute():
         point(150, 40, 1.6),
     ])
     return (
-        '<svg class="illus illus--astronaute" viewBox="0 0 420 420" role="img" '
-        'aria-label="Un astronaute flotte en apesanteur, relié par un câble réseau terminé par une prise RJ45.">'
+        f'<svg class="illus illus--astronaute" viewBox="0 0 420 420" role="img" aria-label="{libelle}">'
         f'<g class="il-etoiles">{deco}</g>'
         f'<g class="il-flotte"><g transform="rotate(-16 210 230)">{corps}</g></g>'
         '</svg>')
@@ -145,7 +158,7 @@ def mini_sat(x, y):
             '</g>')
 
 
-def satellite():
+def satellite(libelle):
     """Satellite droit et symétrique, relié à deux autres par des liaisons."""
     s = []
     # Liaisons inter-satellites : une constellation, c'est un réseau maillé
@@ -172,13 +185,12 @@ def satellite():
     s.append(point(290, 220, 1.8))
     s.append(point(118, 84, 1.6))
     s.append(point(286, 88, 1.6))
-    return ('<svg class="illus illus--satellite" viewBox="0 0 400 230" role="img" '
-            'aria-label="Un satellite relié à deux autres par des liaisons en pointillés, comme les nœuds d’un réseau.">'
+    return (f'<svg class="illus illus--satellite" viewBox="0 0 400 230" role="img" aria-label="{libelle}">'
             f'<g class="il-flotte il-flotte--lent">{"".join(s)}</g></svg>')
 
 
 # ---------------------------------------------------------------- station sol
-def station():
+def station(libelle):
     s = []
     s.append('<path class="il-trait" d="M14 236 H306"/>')
     # Abri technique avec sa baie : la station est aussi un nœud du réseau
@@ -205,24 +217,24 @@ def station():
     s.append(etincelle(40, 60, 5))
     s.append(point(150, 30, 1.8))
     s.append(point(296, 150, 1.8))
-    return ('<svg class="illus illus--station" viewBox="0 0 320 250" role="img" '
-            'aria-label="Une station au sol : un abri technique avec sa baie réseau et une antenne parabolique qui émet vers le ciel.">'
+    return (f'<svg class="illus illus--station" viewBox="0 0 320 250" role="img" aria-label="{libelle}">'
             f'{"".join(s)}</svg>')
 
 
-def injecter(chemin_html):
+def injecter(chemin_html, langue):
     """Remplace le contenu entre <!-- illus:nom --> et <!-- /illus:nom --> par le SVG."""
     with open(chemin_html, encoding="utf-8") as fh:
         html = fh.read()
     for nom, fn in (("astronaute", astronaute), ("satellite", satellite), ("station", station)):
         debut, fin = f"<!-- illus:{nom} -->", f"<!-- /illus:{nom} -->"
         i, j = html.index(debut) + len(debut), html.index(fin)
-        html = html[:i] + "\n" + fn() + "\n" + html[j:]
+        html = html[:i] + "\n" + fn(LIBELLES[langue][nom]) + "\n" + html[j:]
     with open(chemin_html, "w", encoding="utf-8") as fh:
         fh.write(html)
 
 
 if __name__ == "__main__":
     racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    injecter(os.path.join(racine, "public", "index.html"))
-    print("illustrations injectées dans public/index.html")
+    for langue, page in (("fr", "index.html"), ("en", os.path.join("en", "index.html"))):
+        injecter(os.path.join(racine, "public", page), langue)
+        print(f"illustrations injectées dans public/{page}")
