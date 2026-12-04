@@ -305,7 +305,8 @@ def rendre(langue, t, d):
 
     coord = [
         ("lieu", e(lieu)),
-        ("email", f'<a href="mailto:{EMAIL}">{EMAIL}</a>'),
+        # email_off : empêche Cloudflare de masquer l'adresse avec un script, que la CSP bloquerait
+        ("email", f'<!--email_off--><a href="mailto:{EMAIL}">{EMAIL}</a><!--/email_off-->'),
         ("linkedin", f'<a href="{e(d["liens"]["linkedin"])}">{e(lien_court(d["liens"]["linkedin"]))}</a>'),
         ("github", f'<a href="{e(d["liens"]["github"])}">{e(lien_court(d["liens"]["github"]))}</a>'),
         ("site", f'<a href="{SITE}{t["accueil"]}">{lien_court(SITE)}</a>'),
