@@ -23,7 +23,7 @@ from html.parser import HTMLParser
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(RACINE, "public")
-SITE = "https://resume.alcpt.network"
+SITE = "https://alcpt.network"
 EMAIL = "antoinelecarpentier@protonmail.com"
 
 TEXTES = {

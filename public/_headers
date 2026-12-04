@@ -4,7 +4,9 @@
 
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'
-  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  # HSTS sans includeSubDomains : le site est sur le domaine racine, et l'option
+  # forcerait le HTTPS sur tous les sous-domaines d'alcpt.network pendant deux ans.
+  Strict-Transport-Security: max-age=63072000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

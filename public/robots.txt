@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://resume.alcpt.network/sitemap.xml
+Sitemap: https://alcpt.network/sitemap.xml

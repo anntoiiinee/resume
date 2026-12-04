@@ -1,4 +1,4 @@
-# resume.alcpt.network
+# alcpt.network
 
 Portfolio d’Antoine Lecarpentier, tech lead réseau, sécurité et automatisation.
 Site statique, déployé par Cloudflare Workers (assets statiques) à chaque push sur `main`.
