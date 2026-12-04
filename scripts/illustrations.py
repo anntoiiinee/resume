@@ -221,16 +221,70 @@ def station(libelle):
             f'{"".join(s)}</svg>')
 
 
+# ---------------------------------------------------------------- portrait
+def sat_bleu(x, y, angle, echelle=1.0):
+    """Petit satellite tout en bleu, posé sur l'orbite du portrait."""
+    return (f'<g transform="translate({f(x)} {f(y)}) rotate({f(angle)}) scale({f(echelle)})"><g class="il-flotte">'
+            '<path class="pd-trait" d="M-9 0 H-6 M6 0 H9 M0 -6 V-9.5"/>'
+            '<rect class="pd-plein" x="-22" y="-4.5" width="13" height="9"/>'
+            '<rect class="pd-plein" x="9" y="-4.5" width="13" height="9"/>'
+            '<path class="pd-trait pd-fin" d="M-15.5 -4.5 V4.5 M15.5 -4.5 V4.5"/>'
+            '<rect class="pd-plein" x="-6" y="-6" width="12" height="12" rx="1.5"/>'
+            '<circle class="il-bleu" cx="0" cy="-11.5" r="1.9"/>'
+            '</g></g>')
+
+
+def deco_portrait(_libelle=""):
+    """Dessins bleus autour du portrait : une orbite qui passe derrière la photo,
+    un satellite, une constellation tracée comme un réseau et quelques étincelles.
+    Repère : la photo occupe 0..288 x 0..360 ; le dessin déborde de 72 à gauche,
+    24 à droite et 48 en haut comme en bas (voir .portrait__deco dans site.css)."""
+    cx, cy, rx, ry, rot = 118, 300, 186, 40, -9
+    tourne = f'transform="rotate({rot} {cx} {cy})"'
+    s = ['<defs><mask id="portrait-masque" maskUnits="userSpaceOnUse" x="-72" y="-48" width="384" height="456">'
+         '<rect x="-72" y="-48" width="384" height="456" fill="#fff"/>'
+         '<rect x="0" y="0" width="288" height="360" fill="#000"/></mask></defs>']
+    # Orbite : la moitié arrière est masquée par la photo, la moitié avant passe devant
+    s.append(f'<g mask="url(#portrait-masque)"><path class="pd-orbite" {tourne} '
+             f'd="M{cx - rx} {cy} A{rx} {ry} 0 0 1 {cx + rx} {cy}"/></g>')
+    s.append(f'<path class="pd-orbite" {tourne} d="M{cx - rx} {cy} A{rx} {ry} 0 0 0 {cx + rx} {cy}"/>')
+    # Le satellite, sur la moitié avant de l'orbite, à gauche de la photo
+    t = math.radians(152)
+    lx, ly = rx * math.cos(t), ry * math.sin(t)
+    a = math.radians(rot)
+    sx = cx + lx * math.cos(a) - ly * math.sin(a)
+    sy = cy + lx * math.sin(a) + ly * math.cos(a)
+    dx, dy = -rx * math.sin(t), ry * math.cos(t)  # tangente à l'orbite
+    tangente = math.degrees(math.atan2(dx * math.sin(a) + dy * math.cos(a), dx * math.cos(a) - dy * math.sin(a)))
+    s.append(sat_bleu(sx, sy, tangente % 180 - 180 if tangente % 180 > 90 else tangente % 180, 1.35))
+    # Une constellation, c'est un petit réseau : des nœuds et leurs liaisons
+    noeuds = [(-44, 54), (-16, 10), (-54, -20), (28, -26)]
+    for i, j in ((0, 1), (1, 2), (1, 3), (2, 3)):
+        (x1, y1), (x2, y2) = noeuds[i], noeuds[j]
+        s.append(f'<path class="il-liaison" d="M{x1} {y1} L{x2} {y2}"/>')
+    for x, y in noeuds:
+        s.append(f'<circle class="pd-plein" cx="{x}" cy="{y}" r="3.2"/>')
+    # Étincelles et poussière d'étoiles
+    s.append(etincelle(298, -22, 8.5, "il-bleu pd-scintille"))
+    s.append(etincelle(-56, 190, 5, "il-bleu pd-scintille pd-scintille--2"))
+    s.append(etincelle(300, 332, 4.5, "il-bleu pd-scintille pd-scintille--3"))
+    for x, y, r in ((-28, 128, 1.8), (304, 120, 1.6), (70, -34, 1.6), (236, 396, 1.6), (-62, 250, 1.4)):
+        s.append(point(x, y, r, "il-bleu"))
+    return ('<svg class="illus portrait__deco" viewBox="-72 -48 384 456" aria-hidden="true" focusable="false">'
+            + "".join(s) + '</svg>')
+
+
 def injecter(chemin_html, langue):
     """Remplace le contenu entre <!-- illus:nom --> et <!-- /illus:nom --> par le SVG."""
     with open(chemin_html, encoding="utf-8") as fh:
         html = fh.read()
-    for nom, fn in (("astronaute", astronaute), ("satellite", satellite), ("station", station)):
+    for nom, fn in (("astronaute", astronaute), ("satellite", satellite), ("station", station),
+                    ("portrait", deco_portrait)):
         debut, fin = f"<!-- illus:{nom} -->", f"<!-- /illus:{nom} -->"
         if debut not in html:
             continue
         i, j = html.index(debut) + len(debut), html.index(fin)
-        html = html[:i] + "\n" + fn(LIBELLES[langue][nom]) + "\n" + html[j:]
+        html = html[:i] + "\n" + fn(LIBELLES[langue].get(nom, "")) + "\n" + html[j:]
     with open(chemin_html, "w", encoding="utf-8") as fh:
         fh.write(html)
 

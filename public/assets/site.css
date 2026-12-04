@@ -200,7 +200,7 @@ a { color: inherit; }
 .fiche__lien:hover .fleche { transform: translate(2px, -2px); }
 
 /* ---------- Sections ---------- */
-.section { padding-block: var(--section-y); }
+.section { padding-block: var(--section-y); overflow-x: clip; }
 .section, .contact { border-top: 1px solid var(--filet); }
 .section__tete { row-gap: 1.25rem; margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
 .section__tete > * { grid-column: 1 / -1; }
@@ -211,8 +211,19 @@ a { color: inherit; }
 .section__tete--illus .section__illus { grid-column: 8 / 13; justify-self: end; width: min(100%, 30rem); }
 
 /* Portrait, en noir et blanc pour rester dans les trois couleurs */
-.portrait { grid-column: 9 / 13; justify-self: end; width: min(100%, 18rem); }
+.portrait { position: relative; grid-column: 9 / 13; justify-self: end; width: min(100%, 18rem); }
 .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+/* Les dessins bleus autour : le SVG déborde de la photo (repère dans scripts/illustrations.py) */
+.portrait .portrait__deco { position: absolute; left: -25%; top: -13.3333%; width: 133.3333%; pointer-events: none; }
+.illus .pd-orbite { fill: none; stroke: var(--bleu); stroke-width: 1.25; stroke-linecap: round; }
+.illus .pd-trait { fill: none; stroke: var(--bleu); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.illus .pd-fin { stroke-width: 1; }
+.illus .pd-plein { fill: var(--surface); stroke: var(--bleu); stroke-width: 1.5; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .illus .pd-scintille { animation: emission 3.4s ease-in-out infinite; }
+  .illus .pd-scintille--2 { animation-delay: -1.2s; }
+  .illus .pd-scintille--3 { animation-delay: -2.3s; }
+}
 
 /* Projets : deux chantiers mis en avant, puis la liste */
 .vedettes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gouttiere); }
@@ -363,7 +374,7 @@ a { color: inherit; }
 @media (max-width: 899px) {
   .section__tete h2, .section__intro, .contact__intro, .contact__liens, .section__texte { grid-column: 1 / -1; }
   .section__tete--illus .section__illus { grid-column: 1 / -1; justify-self: center; width: min(100%, 26rem); margin-top: 1.5rem; }
-  .portrait { grid-column: 1 / -1; justify-self: start; width: min(100%, 15rem); margin-top: .75rem; }
+  .portrait { grid-column: 1 / -1; justify-self: center; width: min(100%, 15rem); margin-block: 3rem 1.5rem; }
   .introuvable__texte, .introuvable__illus { grid-column: 1 / -1; }
   .introuvable__illus { justify-self: start; width: min(100%, 300px); }
   .vedettes, .partage { grid-template-columns: 1fr; }
